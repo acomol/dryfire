@@ -23,6 +23,30 @@
 
 Для живого диалога после первой версии: [Vision Agents](https://github.com/GetStream/Vision-Agents) (Apache-2.0), [LiveKit Agents](https://github.com/livekit/agents) (Apache-2.0), [Pipecat](https://github.com/pipecat-ai/pipecat) (BSD-2-Clause).
 
+## Готовые части
+
+Версии и лицензии проверены на pub.dev и в файлах репозиториев 2027-01-01. Ничего из этого не запускалось.
+
+| Часть | Что взять | Лицензия | Обновление |
+| --- | --- | --- | --- |
+| Щелчок и отсчёт от сигнала | `src/opendryfire/audio.py` и тесты из [opendryfire](https://github.com/aysark/opendryfire), переписать с Python на Dart | Apache-2.0 | 2026-09-06, 7 коммитов |
+| Запись с микрофона | [flutter_recorder](https://pub.dev/packages/flutter_recorder): поток звука, режим без шумоподавления | Apache-2.0 | 2026-12-22 |
+| Стартовый сигнал | [flutter_soloud](https://pub.dev/packages/flutter_soloud) | MIT | 2026-12-31 |
+| Голос | [flutter_tts](https://pub.dev/packages/flutter_tts) | MIT | 2026-01-05 |
+| Съёмка | [camera](https://pub.dev/packages/camera) | BSD-3-Clause | 2026-10-27 |
+| Точки тела | [mediapipe_vision](https://pub.dev/packages/mediapipe_vision), есть режим для видеофайла | Apache-2.0 | 2026-12-17 |
+| Точки тела, запасной вариант | [google_mlkit_pose_detection](https://pub.dev/packages/google_mlkit_pose_detection) | MIT (обёртка) | 2026-11-13 |
+| Порядок фаз | Устройство описаний упражнений из [Fitness Trainer](https://github.com/yakupzengin/fitness-trainer-pose-estimation): файл YAML и переходы между состояниями | MIT | 2026-11-25 |
+| Два видео друг на друге | [video_player](https://pub.dev/packages/video_player), два слоя со сдвигом по сигналу | BSD-3-Clause | 2026-10-02 |
+| История и графики | [drift](https://pub.dev/packages/drift), [fl_chart](https://pub.dev/packages/fl_chart) | MIT | 2026-12-09, 2026-11-27 |
+| Попадания лазером, позже | `src/opendryfire/detect.py` из opendryfire | Apache-2.0 | 2026-09-06 |
+
+Не брать: `mic_stream` (GPL-3.0), `vosk_flutter` (последняя версия в 2023 году), `flutter_aubio` (автор просит не использовать в готовых продуктах).
+
+[Предположение] Кадры из видеофайла придётся доставать небольшим своим кодом для Android: среди просмотренных пакетов нет распространённого и обновляемого.
+
+Перед продажей нужен юрист: в США выдан [патент 12624916](https://www.goveda.com/patent/US-12624916-B2) на устройство для холостой тренировки, которое узнаёт звук микрофоном. Касается ли он приложения для телефона, не проверено.
+
 ## Что реально распознать
 
 | Действие | Чем | Ожидание |
