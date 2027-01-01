@@ -34,6 +34,9 @@
 | [docs/mvp.md](docs/mvp.md) | Состав первой версии, этапы, критерии готовности |
 | [docs/decisions.md](docs/decisions.md) | Что решено, что предложено и что ждёт ответа владельца |
 | [docs/research.md](docs/research.md) | Краткие итоги разбора похожих проектов |
+| [docs/risks.md](docs/risks.md) | Проблемные места и предложенные решения |
+| [docs/market.md](docs/market.md) | Топ рынка: что изучать, что повторять и где граница |
+| [docs/best-of.md](docs/best-of.md) | Лучшее из каждого приложения: советы профессионалов и отзывы |
 | [docs/agent-task.md](docs/agent-task.md) | Задание агенту: оформление репозитория и этап 1 |
 | [AGENTS.md](AGENTS.md) | Постоянные правила для ИИ-агентов |
 
