@@ -35,7 +35,7 @@
 | [docs/priorities.md](docs/priorities.md) | Топ-приложения, их технологии и порядок внедрения |
 | [docs/decisions.md](docs/decisions.md) | Что решено, что предложено и что ждёт ответа владельца |
 | [docs/research.md](docs/research.md) | Краткие итоги разбора похожих проектов |
-| [docs/agent-task.md](docs/agent-task.md) | Задание агенту: оформление репозитория и этап 3 (звук) |
+| [docs/agent-task.md](docs/agent-task.md) | Задание агенту: оформление репозитория и этап 1 |
 | [AGENTS.md](AGENTS.md) | Постоянные правила для ИИ-агентов |
 
 ## Лицензия
