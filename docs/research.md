@@ -25,25 +25,42 @@
 
 ## Готовые части
 
-Версии и лицензии проверены на pub.dev и в файлах репозиториев 2027-01-01. Ничего из этого не запускалось.
+Каждая часть сравнена с альтернативами 2027-01-01. Версии, даты и лицензии взяты с pub.dev и из файлов репозиториев. Пакеты не запускались.
 
-| Часть | Что взять | Лицензия | Обновление |
+| Часть | Выбор | С чем сравнили | Почему |
 | --- | --- | --- | --- |
-| Щелчок и отсчёт от сигнала | `src/opendryfire/audio.py` и тесты из [opendryfire](https://github.com/aysark/opendryfire), переписать с Python на Dart | Apache-2.0 | 2026-09-06, 7 коммитов |
-| Запись с микрофона | [flutter_recorder](https://pub.dev/packages/flutter_recorder): поток звука, режим без шумоподавления | Apache-2.0 | 2026-12-22 |
-| Стартовый сигнал | [flutter_soloud](https://pub.dev/packages/flutter_soloud) | MIT | 2026-12-31 |
-| Голос | [flutter_tts](https://pub.dev/packages/flutter_tts) | MIT | 2026-01-05 |
-| Съёмка | [camera](https://pub.dev/packages/camera) | BSD-3-Clause | 2026-10-27 |
-| Точки тела | [mediapipe_vision](https://pub.dev/packages/mediapipe_vision), есть режим для видеофайла | Apache-2.0 | 2026-12-17 |
-| Точки тела, запасной вариант | [google_mlkit_pose_detection](https://pub.dev/packages/google_mlkit_pose_detection) | MIT (обёртка) | 2026-11-13 |
-| Порядок фаз | Устройство описаний упражнений из [Fitness Trainer](https://github.com/yakupzengin/fitness-trainer-pose-estimation): файл YAML и переходы между состояниями | MIT | 2026-11-25 |
-| Два видео друг на друге | [video_player](https://pub.dev/packages/video_player), два слоя со сдвигом по сигналу | BSD-3-Clause | 2026-10-02 |
-| История и графики | [drift](https://pub.dev/packages/drift), [fl_chart](https://pub.dev/packages/fl_chart) | MIT | 2026-12-09, 2026-11-27 |
-| Попадания лазером, позже | `src/opendryfire/detect.py` из opendryfire | Apache-2.0 | 2026-09-06 |
+| Щелчок | Способ из `src/opendryfire/audio.py` [opendryfire](https://github.com/aysark/opendryfire) (Apache-2.0), с доработками ниже | Порог громкости, OOSST (AGPL-3.0), модель SplitShot (обучена на настоящих выстрелах), YAMNet (окно около 1 секунды) | Подстраивается под шум, есть тесты |
+| Микрофон | [record](https://pub.dev/packages/record) (BSD-3-Clause), **вместо flutter_recorder** | flutter_recorder, audio_streamer, mic_stream (GPL-3.0) | Тоже даёт поток звука и режим `unprocessed`, но используется намного шире |
+| Сигнал | [flutter_soloud](https://pub.dev/packages/flutter_soloud) (MIT) | audioplayers, sound_generator | Задержка не важна: сигнал слышит микрофон |
+| Голос | [flutter_tts](https://pub.dev/packages/flutter_tts) (MIT) | sherpa_onnx, flutter_piper_tts | Не увеличивает приложение. Запас: sherpa_onnx, если на телефоне плохой русский голос |
+| Съёмка | [camera](https://pub.dev/packages/camera) (BSD-3-Clause) | camerawesome (последняя версия в июне 2025 года) | Обновляется, есть выбор частоты кадров |
+| Точки тела | [mediapipe_vision](https://pub.dev/packages/mediapipe_vision) (Apache-2.0) | google_mlkit_pose_detection, RTMPose, YOLO (AGPL-3.0) | Пакет Google с режимом для видеофайла. Запас: RTMPose, но готового пакета Flutter на pub.dev не нашлось |
+| Кадры из видео | `detectVideoFile` из [примера Google](https://github.com/google-ai-edge/mediapipe-samples/tree/main/examples/pose_landmarker/android) (Apache-2.0), **вместо своего кода** | video_frame_extractor, kutu_media_transform | Готовый код для Android. Скорость нужно измерить |
+| Порядок фаз | Схема из [Fitness Trainer](https://github.com/yakupzengin/fitness-trainer-pose-estimation) (MIT) | RepDetect (Apache-2.0, без изменений с 2023 года), пакет statemachine | Упражнение описано в файле, новые добавляются без нового кода |
+| Видео поверх видео | [video_player](https://pub.dev/packages/video_player) (BSD-3-Clause) | media_kit, fvp | Хватает двух слоёв. Для Windows понадобится media_kit |
+| История | [drift](https://pub.dev/packages/drift) (MIT) | sqflite (нет Windows), isar (последняя версия в 2023 году), objectbox | Работает и на Android, и на Windows |
+| Графики | [fl_chart](https://pub.dev/packages/fl_chart) (MIT) | syncfusion_flutter_charts (своя лицензия) | Открытая лицензия |
+| Лазер, позже | `src/opendryfire/detect.py` из opendryfire (Apache-2.0) | ScreenPlink | Рассчитан на камеру и мишень |
+
+### Проверка способов найти щелчок
+
+Сравнивались собственные короткие реализации на искусственном звуке, по 40 повторов на условие. Это не записи оружия, и точность на телефоне отсюда не следует.
+
+| Щелчок | Порог громкости 0,15 | Порог 0,85 | Способ opendryfire | Он же с порогом под комнату |
+| --- | --- | --- | --- | --- |
+| Громкий, 0,5 | 40 из 40 | 31 из 40 | 40 из 40 | 40 из 40 |
+| Тихий, 0,05 | 0 из 40 | 0 из 40 | 40 из 40 | 40 из 40 |
+| Очень тихий, 0,01 | 0 из 40 | 0 из 40 | 0 из 40 | 24 из 40 |
+
+Голос и передёргивание затвора все способы, кроме порога 0,85, принимали за щелчок. Проверка длительности звука не помогла с затвором. Отсюда доработки:
+
+1. Порог подбирается под комнату при калибровке.
+2. Щелчок засчитывается только после сигнала. На этапе камеры: только после выноса оружия, чтобы не принять за него звук кобуры.
+3. Момент щелчка уточняется внутри блока: без этого средняя ошибка была около 3 мс.
 
 Не брать: `mic_stream` (GPL-3.0), `vosk_flutter` (последняя версия в 2023 году), `flutter_aubio` (автор просит не использовать в готовых продуктах).
 
-[Предположение] Кадры из видеофайла придётся доставать небольшим своим кодом для Android: среди просмотренных пакетов нет распространённого и обновляемого.
+[Предположение] Одновременная запись видео со звуком и отдельная запись с микрофона могут мешать друг другу. Проще брать звук из самого видеофайла: тогда кадры и щелчок на одной шкале времени. Это проверит пробная запись.
 
 Перед продажей нужен юрист: в США выдан [патент 12624916](https://www.goveda.com/patent/US-12624916-B2) на устройство для холостой тренировки, которое узнаёт звук микрофоном. Касается ли он приложения для телефона, не проверено.
 
