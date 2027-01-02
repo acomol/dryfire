@@ -1,0 +1,55 @@
+name: app
+
+on:
+  pull_request:
+    paths: ['app/**', '.github/workflows/app.yml']
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/app.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    env:
+      FLUTTER_VERSION: 3.50.4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # Проверка Android lint падает на 17: ей нужен List.removeLast() из Java 21.
+          java-version: 21
+          cache: gradle
+      - name: Flutter
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" | tar xJ
+          echo "$PWD/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - name: Модель тела
+        run: dart run mediapipe_core:bundle_models
+      - run: flutter analyze
+      - run: flutter test
+      # Один отладочный ключ на все сборки, иначе новую версию не поставить поверх старой.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - name: Ключ для пробной сборки
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+      - run: flutter build apk --release --target-platform android-arm64 --build-number ${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dryfire-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
