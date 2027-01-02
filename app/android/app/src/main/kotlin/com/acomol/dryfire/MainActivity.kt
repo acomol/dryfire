@@ -17,6 +17,11 @@ class MainActivity : FlutterActivity() {
                         val path = call.argument<String>("path")!!
                         val value = when (call.method) {
                             "times" -> VideoFrames.times(path)
+                            "audio" -> VideoAudio.pcm(
+                                path,
+                                call.argument<Int>("fromMs")!!,
+                                call.argument<Int>("lengthMs")!!,
+                            )
                             "frames" -> VideoFrames.frames(
                                 path,
                                 call.argument<Int>("start")!!,

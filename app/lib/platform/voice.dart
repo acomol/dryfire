@@ -14,7 +14,7 @@ class Voice {
         _ready = true;
       }
       await _tts.stop();
-      await _tts.speak(text).timeout(const Duration(seconds: 15));
+      await _tts.speak(spoken(text)).timeout(const Duration(seconds: 15));
     } catch (_) {
       // Сбой голоса не должен мешать тренировке.
     }
@@ -26,5 +26,11 @@ class Voice {
     } catch (_) {}
   }
 }
+
+/// «1,2 с» голос прочитал бы буквой.
+String spoken(String text) => text.replaceAllMapped(
+  RegExp(r'(\d) с(?=[.,]|$)'),
+  (m) => '${m[1]} секунды',
+);
 
 final voice = Voice();

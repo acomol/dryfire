@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/draw_analysis.dart';
 import '../platform/voice.dart';
-import 'record_screen.dart';
 
 /// Без этого экрана серия не начинается. Отметки не запоминаются.
 class SafetyScreen extends StatefulWidget {
-  const SafetyScreen({super.key, required this.hand});
-  final Hand hand;
+  const SafetyScreen({super.key, required this.next, required this.action});
+
+  /// Экран, который открывается после подтверждения.
+  final WidgetBuilder next;
+  final String action;
 
   @override
   State<SafetyScreen> createState() => _SafetyScreenState();
@@ -58,12 +59,10 @@ class _SafetyScreenState extends State<SafetyScreen> {
           onPressed: _done.every((d) => d)
               ? () => Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => RecordScreen(hand: widget.hand),
-                  ),
+                  MaterialPageRoute<void>(builder: widget.next),
                 )
               : null,
-          child: const Text('Подтверждаю, начать серию'),
+          child: Text(widget.action),
         ),
       ],
     ),

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/click_detector.dart';
 import '../core/draw_analysis.dart';
+import '../platform/firearm_store.dart';
 import '../platform/rep_store.dart';
 import '../platform/video_frames.dart';
 import '../platform/voice.dart';
@@ -34,6 +36,7 @@ class RepScreen extends StatefulWidget {
 
 class _RepScreenState extends State<RepScreen> {
   List<Frame> _frames = const [];
+  List<SoundHit> _sounds = const [];
   DrawResult? _result;
   String? _error;
   double _progress = 0;
@@ -64,10 +67,21 @@ class _RepScreenState extends State<RepScreen> {
         },
       );
       if (frames.isEmpty) throw StateError('кадров нет');
+      try {
+        _sounds = await videoSounds(
+          widget.path,
+          fromMs: widget.fromMs,
+          lengthMs: widget.lengthMs,
+        );
+      } catch (_) {
+        // Без звука разбор движения всё равно полезен.
+      }
       final old = widget.saved ? await repStore.result(widget.path) : null;
       final result =
           old ??
-          analyzeDraw([for (final f in frames) f.pose!], hand: widget.hand);
+          _withSound(
+            analyzeDraw([for (final f in frames) f.pose!], hand: widget.hand),
+          );
       if (widget.saved && old == null) {
         await repStore.saveResult(widget.path, result);
       }
@@ -82,10 +96,19 @@ class _RepScreenState extends State<RepScreen> {
     }
   }
 
+  DrawResult _withSound(DrawResult r) => r.withClick(
+    findClick(
+      _sounds,
+      threshold: firearmStore.threshold,
+      presentedMs: r.phases[Phase.presented],
+    )?.round(),
+  );
+
   String _summary(DrawResult r) {
-    final total = r.totalMs;
+    final total = r.totalMs, click = r.toClickMs;
     return [
       if (total != null) 'От начала движения до выноса ${seconds(total)}.',
+      if (click != null) 'До щелчка ${seconds(click)}.',
       adviceFor(r),
     ].join(' ');
   }
@@ -115,7 +138,17 @@ class _RepScreenState extends State<RepScreen> {
   }
 
   Future<void> _fix(Phase phase) async {
-    final fixed = _result!.withPhase(phase, _frames[_index].ms);
+    final ms = _frames[_index].ms;
+    var fixed = _result!.withPhase(phase, ms);
+    // Щелчок ищется после выноса: сдвинули вынос, ищем заново.
+    if (phase == Phase.presented &&
+        (fixed.clickMs == null || fixed.clickMs! < ms)) {
+      fixed = _withSound(fixed);
+    }
+    await _keep(fixed);
+  }
+
+  Future<void> _keep(DrawResult fixed) async {
     setState(() => _result = fixed);
     if (widget.saved) await repStore.saveResult(widget.path, fixed);
   }
@@ -207,6 +240,31 @@ class _RepScreenState extends State<RepScreen> {
             child: const Text('Это здесь'),
           ),
         ),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Щелчок'),
+        subtitle: Text(
+          r.clickMs == null
+              ? 'не услышан'
+              : seconds(r.clickMs! - _frames.first.ms),
+        ),
+        onTap: r.clickMs == null ? null : () => _goTo(r.clickMs!),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (r.clickMs != null)
+              IconButton(
+                tooltip: 'Это не щелчок',
+                onPressed: () => _keep(r.withClick(null)),
+                icon: const Icon(Icons.close),
+              ),
+            TextButton(
+              onPressed: () => _keep(r.withClick(_frames[_index].ms)),
+              child: const Text('Это здесь'),
+            ),
+          ],
+        ),
+      ),
       const Text(
         'Если фаза отмечена неверно, найдите нужный кадр и нажмите '
         '«Это здесь».',

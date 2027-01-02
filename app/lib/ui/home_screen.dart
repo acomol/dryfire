@@ -2,8 +2,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/draw_analysis.dart';
+import '../platform/firearm_store.dart';
 import '../platform/rep_store.dart';
+import 'firearms_screen.dart';
 import 'pick_moment_screen.dart';
+import 'record_screen.dart';
 import 'rep_screen.dart';
 import 'safety_screen.dart';
 
@@ -22,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _reload();
+    firearmStore.load();
   }
 
   Future<void> _reload() async {
@@ -72,9 +76,32 @@ class _HomeScreenState extends State<HomeScreen> {
           selected: {_hand},
           onSelectionChanged: (s) => setState(() => _hand = s.first),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
+        ListenableBuilder(
+          listenable: firearmStore,
+          builder: (context, _) {
+            final f = firearmStore.current;
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(f?.name ?? 'Оружие не выбрано'),
+              subtitle: Text(
+                f?.threshold == null
+                    ? 'Звук щелчка не настроен'
+                    : 'Звук щелчка настроен',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _open(const FirearmsScreen()),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
         FilledButton.icon(
-          onPressed: () => _open(SafetyScreen(hand: _hand)),
+          onPressed: () => _open(
+            SafetyScreen(
+              action: 'Подтверждаю, начать серию',
+              next: (_) => RecordScreen(hand: _hand),
+            ),
+          ),
           icon: const Icon(Icons.videocam),
           label: const Text('Начать серию'),
         ),
@@ -97,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 16),
         const Text(
           'Видео хранится только на этом телефоне. '
-          'Пробная версия: точность фаз ещё не измерена.',
+          'Пробная версия: точность фаз и щелчка ещё не измерена.',
         ),
       ],
     ),

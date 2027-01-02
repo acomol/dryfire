@@ -28,12 +28,20 @@ enum Phase {
 
 /// Итог разбора одного повтора. Фаза, которой нет в [phases], не найдена.
 class DrawResult {
-  const DrawResult({required this.phases, this.supportStartMs, this.problem});
+  const DrawResult({
+    required this.phases,
+    this.supportStartMs,
+    this.clickMs,
+    this.problem,
+  });
 
   final Map<Phase, int> phases;
 
   /// Когда начала двигаться вторая рука. null: не видно или не двигалась.
   final int? supportStartMs;
+
+  /// Щелчок спуска по звуку. null: не услышан.
+  final int? clickMs;
 
   /// Почему разбор невозможен. null: препятствий нет.
   final String? problem;
@@ -54,11 +62,24 @@ class DrawResult {
   DrawResult withPhase(Phase phase, int ms) => DrawResult(
     phases: {...phases, phase: ms},
     supportStartMs: supportStartMs,
+    clickMs: clickMs,
   );
+
+  DrawResult withClick(int? ms) => DrawResult(
+    phases: phases,
+    supportStartMs: supportStartMs,
+    clickMs: ms,
+    problem: problem,
+  );
+
+  /// От начала движения до щелчка. Только для чистого повтора.
+  int? get toClickMs =>
+      isComplete && clickMs != null ? clickMs! - phases[Phase.start]! : null;
 
   Map<String, dynamic> toJson() => {
     'phases': {for (final e in phases.entries) e.key.name: e.value},
     'supportStartMs': supportStartMs,
+    'clickMs': clickMs,
     'problem': problem,
   };
 
@@ -68,6 +89,7 @@ class DrawResult {
         Phase.values.byName(e.key): e.value as int,
     },
     supportStartMs: json['supportStartMs'] as int?,
+    clickMs: json['clickMs'] as int?,
     problem: json['problem'] as String?,
   );
 }

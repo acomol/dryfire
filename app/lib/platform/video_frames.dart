@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 
+import '../core/click_detector.dart';
 import '../core/draw_analysis.dart';
 
 class Frame {
@@ -43,6 +44,34 @@ Future<List<Frame>> readFrames(
         f['rgba']! as Uint8List,
       ),
   ];
+}
+
+/// Короткие звуки отрезка на той же шкале времени, что и кадры.
+/// Если звука в видео нет, список пуст.
+Future<List<SoundHit>> videoSounds(
+  String path, {
+  required int fromMs,
+  required int lengthMs,
+}) async {
+  final r = await _channel.invokeMapMethod<String, Object?>('audio', {
+    'path': path,
+    'fromMs': fromMs,
+    'lengthMs': lengthMs,
+  });
+  final pcm = r!['pcm']! as Uint8List;
+  if (pcm.length < 2) return const [];
+  final meter = LevelMeter(r['sampleRate']! as int)..add(toSamples(pcm));
+  final startMs = r['startMs']! as double;
+  return [
+    for (final h in findSounds(meter.levels))
+      SoundHit(h.ms + startMs, h.strength),
+  ];
+}
+
+/// Байты PCM16 в отсчёты. Копия нужна, если байты лежат по нечётному адресу.
+Int16List toSamples(Uint8List bytes) {
+  final b = bytes.offsetInBytes.isEven ? bytes : Uint8List.fromList(bytes);
+  return Int16List.view(b.buffer, b.offsetInBytes, b.length ~/ 2);
 }
 
 /// Кадры отрезка вместе с точками тела. Кадров не больше [maxFrames]:

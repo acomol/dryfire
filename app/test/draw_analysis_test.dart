@@ -162,6 +162,10 @@ void main() {
     final bad = r.withPhase(Phase.presented, 100);
     expect(bad.isComplete, isFalse);
     expect(adviceFor(bad), contains('не по порядку'));
+    expect(r.toClickMs, isNull);
+    final heard = r.withClick(1700);
+    expect(heard.toClickMs, 1700 - r.phases[Phase.start]!);
+    expect(DrawResult.fromJson(heard.toJson()).clickMs, 1700);
     final copy = DrawResult.fromJson(r.toJson());
     expect(copy.phases, r.phases);
     expect(copy.totalMs, r.totalMs);
